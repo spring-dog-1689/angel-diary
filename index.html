@@ -56,6 +56,7 @@ textarea:focus,input:focus,button:focus-visible{outline:2px solid var(--accent);
 <section id="vHist" hidden>
 <h2 style="font-size:17px">これまでの一行</h2>
 <div id="list"></div>
+<button class="btn" id="bExport">書き出して保存する</button>
 <button class="btn ghost" id="bClear">すべて消す</button>
 <button class="btn" data-back>もどる</button>
 </section>
@@ -110,6 +111,18 @@ function hist(){const l=$('#list');l.innerHTML='';
 if(!entries.length){l.innerHTML='<p class="note">まだ何も書かれていません。</p>';return}
 entries.forEach(e=>{const d=document.createElement('div');d.className='entry';const s=document.createElement('small');const dt=new Date(e.d);s.textContent=dt.getFullYear()+'/'+(dt.getMonth()+1)+'/'+dt.getDate();const t=document.createElement('div');t.textContent=e.t;d.append(s,t);l.appendChild(d)})}
 function twice(b,label,fn){let armed=false;b.onclick=()=>{if(!armed){armed=true;b.textContent='もう一度押すと実行されます';setTimeout(()=>{armed=false;b.textContent=label},4000)}else{armed=false;b.textContent=label;fn()}}}
+$('#bExport').onclick=async()=>{const b=$('#bExport');const L='書き出して保存する';
+if(!entries.length){b.textContent='まだ記録がありません';setTimeout(()=>{b.textContent=L},2000);return}
+const p=n=>String(n).padStart(2,'0');
+const f=d=>d.getFullYear()+'/'+p(d.getMonth()+1)+'/'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
+const now=new Date();
+let txt='天使の一行日記（書き出し：'+f(now)+'）\n全'+entries.length+'件\n\n';
+txt+=entries.slice().reverse().map(e=>f(new Date(e.d))+'\n'+e.t).join('\n\n')+'\n';
+const fn='天使の一行日記_'+now.getFullYear()+p(now.getMonth()+1)+p(now.getDate())+'.txt';
+const blob=new Blob([txt],{type:'text/plain;charset=utf-8'});
+try{const file=new File([blob],fn,{type:'text/plain'});
+if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}}catch(e){if(e&&e.name==='AbortError')return}
+const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
 twice($('#bClear'),'すべて消す',()=>{entries=[];store.set('entries',entries);hist()});
 function setup(){$('#sName').value=name}
 $('#bSave').onclick=()=>{const v=$('#sName').value.trim();if(v){name=v;store.set('name',name)}$('#bSave').textContent='保存しました';setTimeout(()=>{$('#bSave').textContent='保存する'},1800)};
