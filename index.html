@@ -104,7 +104,7 @@ const lead=document.createElement('div');lead.className='lead fade';lead.textCon
 c.p.replace(/\{n\}/g,name).split('。').filter(Boolean).forEach((s,i)=>{const d=document.createElement('div');d.className='fade';d.style.animationDelay=(2.6+i*3.6)+'s';d.textContent=s+'。';p.appendChild(d)});
 p.hidden=false;
 $('#care').hidden=!/死にたい|消えたい|自殺|生きて.{0,3}いたくない/.test(t);
-$('#area').innerHTML='<button class="btn ghost" id="again">今日はおしまい</button>';
+$('#area').innerHTML='<button class="btn ghost" id="again">おしまい</button>';
 $('#again').onclick=start}
 function hist(){const l=$('#list');l.innerHTML='';
 if(!entries.length){l.innerHTML='<p class="note">まだ何も書かれていません。</p>';return}
