@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <link rel="icon" href="angel.svg" type="image/svg+xml">
 <title>天使の一行日記</title>
-<meta name="claude:search" content="赤ちゃんの天使が一日のことを聞いてくれる一行日記アプリ。一行書くと、天使が受け止めて、慈悲の瞑想に近い祈りの言葉を贈ってくれる。祈りの言葉は日記の内容に合わせて変わり、自分で編集もできる。記録はこの端末の中だけに保存される。やさしい夜空の色合い。">
+<meta name="claude:search" content="赤ちゃんの天使が一日のことを聞いてくれる一行日記アプリ。一行書くと、天使が受け止めて、慈悲の瞑想に近い祈りの言葉を贈ってくれる。祈りの言葉は日記の内容に合わせて変わる。記録はこの端末の中だけに保存される。やさしい夜空の色合い。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#e1f3fc;--card:#f8fdff;--ink:#2c4a5e;--sub:#5f8499;--accent:#2a86ba;--gold:#f2c75c;--line:#bfe0f1;
@@ -64,11 +64,7 @@ textarea:focus,input:focus,button:focus-visible{outline:2px solid var(--accent);
 <h2 style="font-size:17px">せってい</h2>
 <label class="note" for="sName">呼ばれたいお名前</label>
 <input id="sName" maxlength="20">
-<h2 style="font-size:17px;margin-top:22px">祈りの言葉</h2>
-<p class="note">日記にキーワードが入っていると、その祈りが選ばれます。名前の部分は {n} と書くと、お名前に置きかわります。どれにも当てはまらない日は、いちばん下の祈りになります。</p>
-<div id="cats"></div>
 <button class="btn" id="bSave">保存する</button>
-<button class="btn ghost" id="bReset">祈りを最初の状態に戻す</button>
 <button class="btn ghost" data-back>もどる</button>
 <p class="note" style="margin-top:18px">日記と設定は、いま使っているこの端末の中だけに保存されます。</p>
 </section>
@@ -84,7 +80,7 @@ const DEF=[
 {l:"かなしい日",k:"悲しい,かなしい,つらい,辛い,さみしい,寂しい,泣,落ち込",p:"{n}さんの悲しみが、やさしく包まれますように。{n}さんが、ひとりではないと感じられますように。{n}さんが安心して過ごせますように。"},
 {l:"イライラした日",k:"イライラ,いらいら,腹立,怒,むかつ,ムカ",p:"{n}さんの心が、おだやかさを取り戻しますように。{n}さんが自分にやさしくできますように。{n}さんが安全で、安心して過ごせますように。"},
 {l:"ふつうの日（基本の祈り）",k:"",p:"{n}さんが幸せでありますように。{n}さんが安全で、安心して過ごせますように。{n}さんに喜びがたくさんありますように。"}];
-let name=store.get('name',''),entries=store.get('entries',[]),cats=store.get('cats',DEF);
+let name=store.get('name',''),entries=store.get('entries',[]),cats=DEF;
 const V=['Main','Hist','Set'];
 function show(v){V.forEach(x=>$('#v'+x).hidden=x!==v);if(v==='Main')start();if(v==='Hist')hist();if(v==='Set')setup()}
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>show('Main'));
@@ -115,14 +111,8 @@ if(!entries.length){l.innerHTML='<p class="note">まだ何も書かれていま�
 entries.forEach(e=>{const d=document.createElement('div');d.className='entry';const s=document.createElement('small');const dt=new Date(e.d);s.textContent=dt.getFullYear()+'/'+(dt.getMonth()+1)+'/'+dt.getDate();const t=document.createElement('div');t.textContent=e.t;d.append(s,t);l.appendChild(d)})}
 function twice(b,label,fn){let armed=false;b.onclick=()=>{if(!armed){armed=true;b.textContent='もう一度押すと実行されます';setTimeout(()=>{armed=false;b.textContent=label},4000)}else{armed=false;b.textContent=label;fn()}}}
 twice($('#bClear'),'すべて消す',()=>{entries=[];store.set('entries',entries);hist()});
-function setup(){$('#sName').value=name;const box=$('#cats');box.innerHTML='';
-cats.forEach((c,i)=>{const last=i===cats.length-1;const d=document.createElement('div');d.className='cat';
-d.innerHTML='<label>名前</label><input data-f="l"><label'+(last?' hidden':'')+'>キーワード（，で区切る）</label><input data-f="k"'+(last?' hidden':'')+'><label>祈りの言葉</label><textarea data-f="p" rows="4"></textarea>';
-d.querySelectorAll('[data-f]').forEach(el=>{el.value=c[el.dataset.f]});box.appendChild(d)})}
-$('#bSave').onclick=()=>{const v=$('#sName').value.trim();if(v){name=v;store.set('name',name)}
-const out=[];document.querySelectorAll('.cat').forEach(d=>{const o={};d.querySelectorAll('[data-f]').forEach(el=>{o[el.dataset.f]=el.value});out.push(o)});
-cats=out;store.set('cats',cats);$('#bSave').textContent='保存しました';setTimeout(()=>{$('#bSave').textContent='保存する'},1800)};
-twice($('#bReset'),'祈りを最初の状態に戻す',()=>{cats=DEF.map(x=>({...x}));store.set('cats',cats);setup()});
+function setup(){$('#sName').value=name}
+$('#bSave').onclick=()=>{const v=$('#sName').value.trim();if(v){name=v;store.set('name',name)}$('#bSave').textContent='保存しました';setTimeout(()=>{$('#bSave').textContent='保存する'},1800)};
 show('Main');
 </script>
 </body>
