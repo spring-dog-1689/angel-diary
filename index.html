@@ -43,7 +43,7 @@ textarea:focus,input:focus,button:focus-visible{outline:2px solid var(--accent);
 </head>
 <body>
 <div class="wrap">
-<nav><button id="nHist">きろく</button><h1>天使の一行日記</h1><button id="nSet">せってい</button></nav>
+<nav><button id="nHist">きろく</button><h1><button id="nHome" type="button">天使の一行日記</button></h1><button id="nSet">せってい</button></nav>
 
 <section id="vMain">
 <img id="angel" src="angel.svg" alt="赤ちゃんの天使">
@@ -88,7 +88,7 @@ let name=store.get('name',''),entries=store.get('entries',[]),cats=store.get('ca
 const V=['Main','Hist','Set'];
 function show(v){V.forEach(x=>$('#v'+x).hidden=x!==v);if(v==='Main')start();if(v==='Hist')hist();if(v==='Set')setup()}
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>show('Main'));
-$('#nHist').onclick=()=>show('Hist');$('#nSet').onclick=()=>show('Set');
+$('#nHist').onclick=()=>show('Hist');$('#nSet').onclick=()=>show('Set');$('#nHome').onclick=()=>show('Main');
 const say=t=>{$('#say').textContent=t};
 function start(){
 $('#pray').hidden=true;$('#care').hidden=true;
