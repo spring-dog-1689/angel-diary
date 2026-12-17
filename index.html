@@ -57,6 +57,9 @@ textarea:focus,input:focus,button:focus-visible{outline:2px solid var(--accent);
 <h2 style="font-size:17px">これまでの一行</h2>
 <div id="list"></div>
 <button class="btn" id="bExport">書き出して保存する</button>
+<button class="btn" id="bImport">書き出したファイルを読み込む</button>
+<input type="file" id="fImport" accept=".txt,text/plain" hidden>
+<p class="note" id="impMsg" aria-live="polite"></p>
 <button class="btn ghost" id="bClear">すべて消す</button>
 <button class="btn" data-back>もどる</button>
 </section>
@@ -123,6 +126,18 @@ const blob=new Blob([txt],{type:'text/plain;charset=utf-8'});
 try{const file=new File([blob],fn,{type:'text/plain'});
 if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}}catch(e){if(e&&e.name==='AbortError')return}
 const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
+$('#bImport').onclick=()=>$('#fImport').click();
+$('#fImport').onchange=async ev=>{const file=ev.target.files[0];ev.target.value='';const m=$('#impMsg');if(!file)return;
+let txt='';try{txt=await file.text()}catch(e){m.textContent='ファイルを読めませんでした。';return}
+const re=/^(\d{4})\/(\d{2})\/(\d{2}) (\d{2}):(\d{2})$/;const found=[];let cur=null;
+txt.replace(/\r\n?/g,'\n').split('\n').forEach(line=>{const x=re.exec(line.trim());if(x){cur={d:new Date(+x[1],+x[2]-1,+x[3],+x[4],+x[5]),t:[]};found.push(cur)}else if(cur)cur.t.push(line)});
+const list=found.map(e=>({d:e.d,t:e.t.join('\n').trim()})).filter(e=>e.t&&!isNaN(e.d)).map(e=>({d:e.d.toISOString(),t:e.t,c:''}));
+if(!list.length){m.textContent='読みこめる記録が見つかりませんでした。このアプリで書き出したファイルを選んでください。';return}
+const key=e=>{const d=new Date(e.d);return d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+d.getMinutes()+'|'+e.t};
+const have=new Set(entries.map(key));let add=0;
+list.forEach(e=>{const k=key(e);if(!have.has(k)){have.add(k);entries.push(e);add++}});
+entries.sort((a,b)=>new Date(b.d)-new Date(a.d));store.set('entries',entries);hist();
+m.textContent=add+'件を読みこみました。'+(list.length-add>0?'（すでにある'+(list.length-add)+'件は重ねていません）':'')};
 twice($('#bClear'),'すべて消す',()=>{entries=[];store.set('entries',entries);hist()});
 function setup(){$('#sName').value=name}
 $('#bSave').onclick=()=>{const v=$('#sName').value.trim();if(v){name=v;store.set('name',name)}$('#bSave').textContent='保存しました';setTimeout(()=>{$('#bSave').textContent='保存する'},1800)};
