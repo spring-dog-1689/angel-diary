@@ -40,6 +40,11 @@ textarea:focus,input:focus,button:focus-visible{outline:2px solid var(--accent);
 .cat label{display:block;font-size:13px;color:var(--sub);margin:8px 0 4px}
 .note{font-size:13px;color:var(--sub)}
 .care{margin-top:12px;font-size:14px;color:var(--sub);text-align:center}
+.card{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px 20px;text-align:center}
+.card .hl{font-size:13px;color:var(--sub);margin-bottom:8px}
+.card .hm{font-size:18px;line-height:2;white-space:pre-wrap;word-break:break-word;text-wrap:balance}
+@media (max-width:380px){.card .hm{font-size:16px}}
+.card .hf{margin-top:16px;font-size:13px;color:var(--sub)}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -51,6 +56,7 @@ textarea:focus,input:focus,button:focus-visible{outline:2px solid var(--accent);
 <img id="angel" src="angel.svg" alt="赤ちゃんの天使">
 <div class="bubble" aria-live="polite"><p id="say"></p></div>
 <div id="pray" class="pray" hidden></div>
+<div id="card" class="card" hidden></div>
 <div id="care" class="care" hidden>つらい気持ちを書いてくれてありがとう。ひとりで抱えないで、よりそいホットライン（0120-279-338・24時間・無料）にも話してみてください。</div>
 <div class="act" id="area"></div>
 </section>
@@ -88,30 +94,75 @@ const DEF=[
 {l:"イライラした日",k:"イライラ,いらいら,腹立,怒,むかつ,ムカ",p:"{n}さんの心が、おだやかさを取り戻しますように。{n}さんが自分にやさしくできますように。{n}さんが安全で、安心して過ごせますように。"},
 {l:"ふつうの日（基本の祈り）",k:"",p:"{n}さんが幸せでありますように。{n}さんが安全で、安心して過ごせますように。{n}さんに喜びがたくさんありますように。"}];
 let name=store.get('name',''),entries=store.get('entries',[]),cats=DEF;
+const CARDS=[
+"ここにいて\nだいじょうぶ\nあなたのままで\nだいじょうぶ\n見守っているから\nだいじょうぶ",
+"あなたの中には\nまだ使っていない宝物があるみたいです\n気づいていなくても\nちゃんとそこにあります",
+"あたたかくやさしい雨は\nだれの上にも同じようにふります\nあなたにも\nちゃんとふります",
+"何があったとしても\nあなたのよさは少しも汚れていません\n泥の中から蓮の花が咲くように\nあなたは美しいのです",
+"わたしは\nあなたに深く頭を下げます\nあなたは尊く\n大切な人\nかわりのいない\n唯一の存在",
+"声にならない思いも\nわたしはちゃんと聞いています\nわたしはいつも\nあなたと共にいます",
+"あなたのそばには\nちゃんと\nわたしがいます\nずっと\nいつも",
+"苦しい日は\n世界が暗く見えます\nでも\nその向こうには\nやさしいものが\nちゃんと満ちています",
+"わたしは毎日\n考えています\nどうしたら\nあなたが少し楽になるかな\nと",
+"あなたが心から願うとき\nその思いは\nちゃんと届いています",
+"今日は\nここで休んでいきましょう\n休んだあとで\nまた歩けばいいのです",
+"帰ってくる場所は\nずっとここにあります\nいつでも\nおかえりなさい",
+"うまく話せない日も\n黙っている日も\nわたしは\nそばにいます",
+"あなたが一人で泣いた夜\nわたしは\nそばにいました\n気づいていないかもしれないけれど\nちゃんと\nいたんです",
+"うまくできなかった日も\nあなたの尊さは\n少しも変わりません",
+"あなたは\nいつだって\n大切にされていい\nこれからも\nあなたは大切\nたからもの",
+"あなたは\nいまのままで\nもう尊い人\n尊い　尊い　あなたです",
+"あなたに小さなうれしいことがあると\nわたしもうれしくて\nいっしょによろこんでいます\nあなたにうれしいことがあるように\nわたしは祈っています",
+"夜は\n休むための時間です\n今日のことは\nここに置いて\nゆっくり休んでくださいね",
+"いやな気持ちを\nむりに消さなくていいですよ\nわたしが\nいっしょにいます",
+"道のりが長く思える日も\nあなたは\nひとりで歩いているのではありません",
+"気づかないところで\nあなたを支えている力が\nたくさんあります\nいつか気づけたらいいな",
+"今日という一日を\nここまで過ごしてきた\nそれだけで\nじゅうぶんです",
+"先のことを\nいま\n全部考えなくていいですよ\n今日の分だけ\nわたしといっしょに",
+"いっしょに深呼吸をしましょう\nすって\nゆ〜っくりはいて\nすって\nゆ〜っくりはいて\nすって\nゆ〜っくりはいて",
+"心配ごとを\nひとつ\nわたしに預けてください\nいっしょに持ちますから\nえんりょしないでね",
+"あなたが\n今日もここにいてくれて\nわたしは\nうれしいです\nありがとう"];
+const SLOW=CARDS.map((c,i)=>c.indexOf('深呼吸')>=0?i:-1).filter(i=>i>=0);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+let hit=store.get('hit',null);
+const drawn=()=>!!(hit&&hit.d===today()&&typeof CARDS[hit.i]==='string');
+function showCard(delay){const c=$('#card');c.innerHTML='';const d0=delay||0;
+const a=document.createElement('div');a.className='hl';a.textContent='天使のひとこと';
+const m=document.createElement('div');m.className='hm';
+if(SLOW.includes(hit.i)){const L=CARDS[hit.i].split('\n');const offs=[0,3.5,5.5,10.5,12.5,17.5,19.5];
+L.forEach((ln,k)=>{const x=document.createElement('div');x.className='fade';x.style.animationDelay=(d0+1+(offs[k]!==undefined?offs[k]:k*3))+'s';x.textContent=ln;m.appendChild(x)})}
+else m.textContent=CARDS[hit.i];
+c.append(a,m);c.classList.remove('fade');void c.offsetWidth;c.style.animationDelay=d0+'s';c.classList.add('fade');c.hidden=false}
+function draw(delay){if(!drawn()){let i;do{i=Math.floor(Math.random()*CARDS.length)}while(hit&&hit.i===i&&CARDS.length>1);hit={d:today(),i:i};store.set('hit',hit)}showCard(delay)}
 const V=['Main','Hist','Set'];
 function show(v){V.forEach(x=>$('#v'+x).hidden=x!==v);if(v==='Main')start();if(v==='Hist')hist();if(v==='Set')setup()}
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>show('Main'));
 $('#nHist').onclick=()=>show('Hist');$('#nSet').onclick=()=>show('Set');$('#nHome').onclick=()=>show('Main');
 const say=t=>{$('#say').textContent=t};
 function start(){
-$('#pray').hidden=true;$('#care').hidden=true;
+$('#pray').hidden=true;$('#care').hidden=true;$('#card').hidden=true;
 if(!name){say('はじめまして。あなたのお名前を教えてくれますか？');
 $('#area').innerHTML='<input id="in" maxlength="20" placeholder="呼ばれたいお名前"><button class="btn" id="go">はい</button>';
 $('#go').onclick=()=>{const v=$('#in').value.trim();if(!v)return;name=v;store.set('name',name);start()};return}
 say('今日はどんな一日でしたか？');
-$('#area').innerHTML='<textarea id="in" rows="3" maxlength="200" placeholder="ひとことでだいじょうぶ"></textarea><button class="btn" id="go">天使に伝える</button>';
+$('#area').innerHTML='<textarea id="in" rows="3" maxlength="200" placeholder="ひとことでだいじょうぶ"></textarea><button class="btn" id="go">天使に伝える</button>'+(drawn()?'<button class="btn ghost" id="seeCard">今日のひとこと</button>':'');
+if(drawn())$('#seeCard').onclick=()=>showCard(0);
 $('#go').onclick=()=>{const v=$('#in').value.trim();if(v)reply(v)}}
 function pick(t){for(const c of cats){const ks=c.k.split(/[,、，]/).map(s=>s.trim()).filter(Boolean);if(ks.some(k=>t.includes(k)))return c}return cats[cats.length-1]}
 function reply(t){
-const c=pick(t);
+$('#card').hidden=true;const c=pick(t);
 entries.unshift({d:new Date().toISOString(),t:t,c:c.l});store.set('entries',entries);
 say('「'+t+'」\nそんな一日だったのですね。');
 const p=$('#pray');p.innerHTML='';
 const lead=document.createElement('div');lead.className='lead fade';lead.textContent='では、'+name+'さんのことを祈ります。';p.appendChild(lead);
 c.p.replace(/\{n\}/g,name).split('。').filter(Boolean).forEach((s,i)=>{const d=document.createElement('div');d.className='fade';d.style.animationDelay=(2.6+i*3.6)+'s';d.textContent=s+'。';p.appendChild(d)});
 p.hidden=false;
-$('#care').hidden=!/死にたい|消えたい|自殺|生きて.{0,3}いたくない/.test(t);
-$('#area').innerHTML='<button class="btn ghost" id="again">おしまい</button>';
+const care=/死にたい|消えたい|自殺|生きて.{0,3}いたくない/.test(t);$('#care').hidden=!care;
+const n=c.p.split('。').filter(Boolean).length;const end=2.6+(n-1)*3.6+2.2+1;
+let btns='';
+if(!care){if(drawn())showCard(end);else btns='<button class="btn fade" id="drawBtn" style="animation-delay:'+end+'s">もうひとこと、ほしいときは</button>'}
+$('#area').innerHTML=btns+'<button class="btn ghost" id="again">おしまい</button>';
+if($('#drawBtn'))$('#drawBtn').onclick=()=>{draw(0);$('#drawBtn').remove()};
 $('#again').onclick=start}
 function hist(){const l=$('#list');l.innerHTML='';
 if(!entries.length){l.innerHTML='<p class="note">まだ何も書かれていません。</p>';return}
