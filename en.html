@@ -121,7 +121,8 @@ const CARDS=[
 "You don’t have to think\nabout everything ahead\nright now\nJust today’s share\ntogether with me",
 "Let’s take a deep breath together\nBreathe in\nand slowly breathe out\nBreathe in\nand slowly breathe out\nBreathe in\nand slowly breathe out",
 "Leave one worry\nwith me\nWe’ll carry it together\nPlease don’t hold back",
-"I’m happy\nthat you are here\ntoday too\nThank you"];
+"I’m happy\nthat you are here\ntoday too\nThank you",
+"As the seasons change\nso does life\nEven after a freezing winter\na warm spring\ndoes come around"];
 const SLOW=CARDS.map((c,i)=>c.indexOf('deep breath')>=0?i:-1).filter(i=>i>=0);
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 let name=store.get('name',''),entries=store.get('entries',[]),hit=store.get('hit',null);
