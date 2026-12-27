@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Angel’s One-Line Diary</title>
+<meta name="description" content="A baby angel listens to your day, then prays for you. A one-line diary with a gentle word for every day.">
+<link rel="icon" href="angel.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="alternate" hreflang="ja" href="index.html">
+<meta name="apple-mobile-web-app-title" content="Angel Diary">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#e1f3fc;--card:#f8fdff;--ink:#2c4a5e;--sub:#5f8499;--accent:#2a86ba;--gold:#f2c75c;--line:#bfe0f1;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10283a;--card:#193a52;--ink:#e6f4fc;--sub:#9cc3da;--accent:#2f8fc4;--line:#2c5573}}
+:root[data-theme="dark"]{--bg:#10283a;--card:#193a52;--ink:#e6f4fc;--sub:#9cc3da;--accent:#2f8fc4;--line:#2c5573}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Avenir Next","Nunito","Segoe UI",system-ui,-apple-system,sans-serif;line-height:1.7;min-height:100vh}
+.wrap{max-width:520px;margin:0 auto;padding:16px 18px 40px}
+.lang{text-align:right;font-size:13px}.lang a{color:var(--sub)}
+nav{display:flex;justify-content:space-between;align-items:center;font-size:14px}
+nav button{background:none;border:none;color:var(--sub);font:inherit;padding:8px 6px;cursor:pointer}
+h1{font-size:15px;margin:0;font-weight:600;color:var(--sub)}
+#angel{display:block;width:170px;margin:8px auto 0;animation:float 5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){#angel{animation:none}.fade{animation:none!important}}
+.bubble{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px 20px;margin-top:10px;font-size:17px;min-height:64px}
+.bubble p{margin:0 0 .5em;white-space:pre-wrap;word-break:break-word}
+.fade{animation:in 2.2s ease both}
+@keyframes in{from{opacity:0}to{opacity:1}}
+.pray{margin-top:12px;padding:6px 6px 0;text-align:center;font-size:17px;line-height:2}
+.pray .lead{color:var(--sub);font-size:15px}
+textarea,input{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;resize:vertical}
+textarea:focus,input:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.act{margin-top:12px}
+.btn{display:block;width:100%;margin-top:12px;background:var(--accent);color:#fff;border:none;border-radius:999px;padding:13px;font:inherit;font-size:16px;cursor:pointer}
+.btn.ghost{background:none;color:var(--sub);border:1px solid var(--line)}
+.entry{border-bottom:1px solid var(--line);padding:12px 2px}
+.entry small{color:var(--sub);display:block}
+.note{font-size:13px;color:var(--sub)}
+.care{margin-top:12px;font-size:14px;color:var(--sub);text-align:center}
+.card{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px 20px;text-align:center}
+.card .hl{font-size:13px;color:var(--sub);margin-bottom:8px}
+.card .hm{font-size:18px;line-height:2;white-space:pre-wrap;word-break:break-word;text-wrap:balance}
+@media (max-width:380px){.card .hm{font-size:16px}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="lang"><a href="index.html" lang="ja" hreflang="ja">日本語</a></div>
+<nav><button id="nHist">Records</button><h1><button id="nHome" type="button">Angel’s One-Line Diary</button></h1><button id="nSet">Settings</button></nav>
+
+<section id="vMain">
+<img id="angel" src="angel.svg" alt="A baby angel">
+<div class="bubble" aria-live="polite"><p id="say"></p></div>
+<div id="pray" class="pray" hidden></div>
+<div id="card" class="card" hidden></div>
+<div id="care" class="care" hidden>Thank you for writing down something so hard. You don’t have to carry it alone. If you might be in danger, please contact your local emergency number, or find a crisis line in your country at findahelpline.com.</div>
+<div class="act" id="area"></div>
+</section>
+
+<section id="vHist" hidden>
+<h2 style="font-size:17px">Your lines so far</h2>
+<p class="note" style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:0 0 14px">These records are saved only on the device you’re using now. If you clear your browser’s data or change phones, your records may be lost. It’s a good idea to back them up now and then with “Save as a file”.</p>
+<div id="list"></div>
+<button class="btn" id="bExport">Save as a file</button>
+<button class="btn" id="bImport">Load a saved file</button>
+<input type="file" id="fImport" accept=".txt,text/plain" hidden>
+<p class="note" id="impMsg" aria-live="polite"></p>
+<button class="btn ghost" id="bClear">Delete all</button>
+<button class="btn" data-back>Back</button>
+</section>
+
+<section id="vSet" hidden>
+<h2 style="font-size:17px">Settings</h2>
+<label class="note" for="sName">The name you’d like me to call you</label>
+<input id="sName" maxlength="20">
+<button class="btn" id="bSave">Save</button>
+<button class="btn ghost" data-back>Back</button>
+<p class="note" style="margin-top:18px">Your diary and settings are saved only on the device you’re using now.</p>
+</section>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const rx=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const CATS=[
+{k:["tired","exhaust*","sleepy","drained","worn out","burnt out","burned out","weary","fatigue*","wiped","no energy","long day"],p:["May {n} be protected and healed.","May {n}’s heart and body rest slowly.","May {n} be safe and at ease."]},
+{k:["happy","fun","glad","great","wonderful","joy*","love*","enjoy*","excited","grateful","thankful","good day","delight*","proud"],p:["May {n}’s joy spread even wider.","May {n} be happy.","May {n} have much joy."]},
+{k:["anxious","anxiety","worr*","nervous","scared","afraid","fear*","panic*","stress*","uneasy","overwhelm*"],p:["May {n}’s heart grow calm and still.","May {n} be protected.","May {n} be safe and at ease."]},
+{k:["sad*","lonely","loneliness","cry*","cried","tears","depress*","heartbr*","grief","griev*","hurt*","painful","upset","feeling down","miserable"],p:["May {n}’s sadness be gently held.","May {n} feel that they are not alone.","May {n} be at ease."]},
+{k:["angry","anger","mad","annoy*","irritat*","furious","frustrat*","resent*","fed up"],p:["May {n}’s heart find its calm again.","May {n} be gentle with themselves.","May {n} be safe and at ease."]},
+{k:[],p:["May {n} be happy.","May {n} be safe and at ease.","May {n} have much joy."]}];
+const CARDS=[
+"You can be here\nand it’s okay\nYou can be just as you are\nand it’s okay\nI’m watching over you\nso it’s okay",
+"Inside you\nthere seems to be a treasure you haven’t used yet\nEven if you haven’t noticed\nit is truly there",
+"A warm and gentle rain\nfalls on everyone alike\nIt falls on you too\nsurely",
+"No matter what has happened\nyour goodness has not been stained at all\nJust as a lotus blooms out of the mud\nyou are beautiful",
+"I bow deeply to you\nYou are precious and dear\nIrreplaceable\nthe one and only you",
+"Even the feelings that have no voice\nI hear them\nI am always\nwith you",
+"Beside you\nI am truly here\nforever\nand always",
+"On painful days\nthe world looks dark\nBut beyond the dark\ngentle things\nare there, filling the world",
+"Every day\nI think\nHow can I help you\nfeel a little lighter\nI wonder",
+"When you wish with all your heart\nthat wish\nhas truly been received",
+"Today\nlet’s rest here\nAfter resting\nyou can walk again",
+"The place you can come back to\nis always right here\nAnytime\nwelcome home",
+"On days you can’t find the words\non days you stay silent\nI am right here beside you",
+"The night you cried alone\nI was right beside you\nYou may not have noticed\nbut I was there\nI really was",
+"Even on days\nwhen things didn’t go well\nyour preciousness\nhas not changed at all",
+"You\nalways\ndeserve to be cherished\nAnd from now on\nyou are dear\na treasure",
+"You\njust as you are right now\nare already precious\nPrecious\nprecious\nthat is you",
+"When something small and happy happens to you\nI feel happy too\nand I rejoice with you\nI pray\nthat happy things will come to you",
+"Night is a time for resting\nLeave today’s matters here\nand take a good, slow rest",
+"You don’t have to force\nthe unpleasant feelings away\nI am here\nwith you",
+"Even on days\nwhen the road feels long\nyou are not\nwalking alone",
+"In places you don’t notice\nthere is so much strength\nsupporting you\nI hope you’ll notice someday",
+"You have made it through\nthis day, all the way here\nThat alone\nis enough",
+"You don’t have to think\nabout everything ahead\nright now\nJust today’s share\ntogether with me",
+"Let’s take a deep breath together\nBreathe in\nand slowly breathe out\nBreathe in\nand slowly breathe out\nBreathe in\nand slowly breathe out",
+"Leave one worry\nwith me\nWe’ll carry it together\nPlease don’t hold back",
+"I’m happy\nthat you are here\ntoday too\nThank you"];
+const SLOW=CARDS.map((c,i)=>c.indexOf('deep breath')>=0?i:-1).filter(i=>i>=0);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+let name=store.get('name',''),entries=store.get('entries',[]),hit=store.get('hit',null);
+const drawn=()=>!!(hit&&hit.d===today()&&typeof CARDS[hit.i]==='string');
+function showCard(delay){const c=$('#card');c.innerHTML='';const d0=delay||0;
+const a=document.createElement('div');a.className='hl';a.textContent='A Word from the Angel';
+const m=document.createElement('div');m.className='hm';
+if(SLOW.includes(hit.i)){const L=CARDS[hit.i].split('\n');const offs=[0,3.5,5.5,10.5,12.5,17.5,19.5];
+L.forEach((ln,k)=>{const x=document.createElement('div');x.className='fade';x.style.animationDelay=(d0+1+(offs[k]!==undefined?offs[k]:k*3))+'s';x.textContent=ln;m.appendChild(x)})}
+else m.textContent=CARDS[hit.i];
+c.append(a,m);c.classList.remove('fade');void c.offsetWidth;c.style.animationDelay=d0+'s';c.classList.add('fade');c.hidden=false}
+function draw(delay){if(!drawn()){let i;do{i=Math.floor(Math.random()*CARDS.length)}while(hit&&hit.i===i&&CARDS.length>1);hit={d:today(),i:i};store.set('hit',hit)}showCard(delay)}
+const V=['Main','Hist','Set'];
+function show(v){V.forEach(x=>$('#v'+x).hidden=x!==v);if(v==='Main')start();if(v==='Hist')hist();if(v==='Set')setup()}
+document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>show('Main'));
+$('#nHist').onclick=()=>show('Hist');$('#nSet').onclick=()=>show('Set');$('#nHome').onclick=()=>show('Main');
+const say=t=>{$('#say').textContent=t};
+function start(){
+$('#pray').hidden=true;$('#care').hidden=true;$('#card').hidden=true;
+if(!name){say('Nice to meet you. May I ask your name?');
+$('#area').innerHTML='<input id="in" maxlength="20" placeholder="The name you’d like me to call you"><button class="btn" id="go">OK</button>';
+$('#go').onclick=()=>{const v=$('#in').value.trim();if(!v)return;name=v;store.set('name',name);start()};return}
+say('How was your day today?');
+$('#area').innerHTML='<textarea id="in" rows="3" maxlength="200" placeholder="A few words are enough"></textarea><button class="btn" id="go">Tell the angel</button>'+(drawn()?'<button class="btn ghost" id="seeCard">Today’s word</button>':'');
+if(drawn())$('#seeCard').onclick=()=>showCard(0);
+$('#go').onclick=()=>{const v=$('#in').value.trim();if(v)reply(v)}}
+function hasKw(t,list){return list.some(k=>{const pre=k.endsWith('*');const w=rx(pre?k.slice(0,-1):k);const re=new RegExp('\\b'+w+(pre?'':'\\b'),'gi');let m;
+while((m=re.exec(t))){const before=t.slice(Math.max(0,m.index-14),m.index);if(!/(not|n't|n’t|never|no)\s+(very\s+|so\s+|really\s+|that\s+)?$/i.test(before))return true}return false})}
+function pick(t){for(const c of CATS){if(c.k.length&&hasKw(t,c.k))return c}return CATS[CATS.length-1]}
+function reply(t){
+$('#card').hidden=true;const c=pick(t);
+entries.unshift({d:new Date().toISOString(),t:t,c:''});store.set('entries',entries);
+say('“'+t+'”\nSo that’s how your day was.');
+const p=$('#pray');p.innerHTML='';
+const lead=document.createElement('div');lead.className='lead fade';lead.textContent='Now, I will pray for '+name+'.';p.appendChild(lead);
+c.p.forEach((s,i)=>{const d=document.createElement('div');d.className='fade';d.style.animationDelay=(2.6+i*3.6)+'s';d.textContent=s.replace(/\{n\}/g,name);p.appendChild(d)});
+p.hidden=false;
+const care=/kill myself|want to die|wanna die|suicid|end my life|end it all|don'?t want to (live|be alive|exist)|better off dead|hurt myself|self[- ]?harm/i.test(t);$('#care').hidden=!care;
+const end=2.6+(c.p.length-1)*3.6+2.2+1;
+let btns='';
+if(!care){if(drawn())showCard(end);else btns='<button class="btn fade" id="drawBtn" style="animation-delay:'+end+'s">If you’d like one more word</button>'}
+$('#area').innerHTML=btns+'<button class="btn ghost" id="again">Done</button>';
+if($('#drawBtn'))$('#drawBtn').onclick=()=>{draw(0);$('#drawBtn').remove()};
+$('#again').onclick=start}
+function hist(){const l=$('#list');l.innerHTML='';
+if(!entries.length){l.innerHTML='<p class="note">Nothing written yet.</p>';return}
+entries.forEach(e=>{const d=document.createElement('div');d.className='entry';const s=document.createElement('small');s.textContent=new Date(e.d).toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'});const t=document.createElement('div');t.textContent=e.t;d.append(s,t);l.appendChild(d)})}
+$('#bExport').onclick=async()=>{const b=$('#bExport');const L='Save as a file';
+if(!entries.length){b.textContent='No records yet';setTimeout(()=>{b.textContent=L},2000);return}
+const p=n=>String(n).padStart(2,'0');
+const f=d=>d.getFullYear()+'/'+p(d.getMonth()+1)+'/'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
+const now=new Date();
+let txt='Angel’s One-Line Diary (saved: '+f(now)+')\nTotal: '+entries.length+(entries.length===1?' entry':' entries')+'\n\n';
+txt+=entries.slice().reverse().map(e=>f(new Date(e.d))+'\n'+e.t).join('\n\n')+'\n';
+const fn='AngelDiary_'+now.getFullYear()+p(now.getMonth()+1)+p(now.getDate())+'.txt';
+const blob=new Blob([txt],{type:'text/plain;charset=utf-8'});
+try{const file=new File([blob],fn,{type:'text/plain'});
+if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}}catch(e){if(e&&e.name==='AbortError')return}
+const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
+$('#bImport').onclick=()=>$('#fImport').click();
+$('#fImport').onchange=async ev=>{const file=ev.target.files[0];ev.target.value='';const m=$('#impMsg');if(!file)return;
+let txt='';try{txt=await file.text()}catch(e){m.textContent='Couldn’t read the file.';return}
+const re=/^(\d{4})\/(\d{2})\/(\d{2}) (\d{2}):(\d{2})$/;const found=[];let cur=null;
+txt.replace(/\r\n?/g,'\n').split('\n').forEach(line=>{const x=re.exec(line.trim());if(x){cur={d:new Date(+x[1],+x[2]-1,+x[3],+x[4],+x[5]),t:[]};found.push(cur)}else if(cur)cur.t.push(line)});
+const list=found.map(e=>({d:e.d,t:e.t.join('\n').trim()})).filter(e=>e.t&&!isNaN(e.d)).map(e=>({d:e.d.toISOString(),t:e.t,c:''}));
+if(!list.length){m.textContent='No readable entries were found. Please choose a file saved from this app.';return}
+const key=e=>{const d=new Date(e.d);return d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+d.getMinutes()+'|'+e.t};
+const have=new Set(entries.map(key));let add=0;
+list.forEach(e=>{const k=key(e);if(!have.has(k)){have.add(k);entries.push(e);add++}});
+entries.sort((a,b)=>new Date(b.d)-new Date(a.d));store.set('entries',entries);hist();
+m.textContent=add+(add===1?' entry':' entries')+' loaded.'+(list.length-add>0?' ('+(list.length-add)+' already here were not duplicated.)':'')};
+function twice(b,label,fn){let armed=false;b.onclick=()=>{if(!armed){armed=true;b.textContent='Press again to confirm';setTimeout(()=>{armed=false;b.textContent=label},4000)}else{armed=false;b.textContent=label;fn()}}}
+twice($('#bClear'),'Delete all',()=>{entries=[];store.set('entries',entries);hist()});
+function setup(){$('#sName').value=name}
+$('#bSave').onclick=()=>{const v=$('#sName').value.trim();if(v){name=v;store.set('name',name)}$('#bSave').textContent='Saved';setTimeout(()=>{$('#bSave').textContent='Save'},1800)};
+show('Main');
+</script>
+</body>
+</html>

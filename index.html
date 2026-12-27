@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <link rel="icon" href="angel.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="alternate" hreflang="en" href="en.html">
 <meta name="apple-mobile-web-app-title" content="天使の日記">
 <title>天使の一行日記</title>
 <meta name="claude:search" content="赤ちゃんの天使が一日のことを聞いてくれる一行日記アプリ。一行書くと、天使が受け止めて、慈悲の瞑想に近い祈りの言葉を贈ってくれる。祈りの言葉は日記の内容に合わせて変わる。記録はこの端末の中だけに保存される。やさしい夜空の色合い。">
@@ -40,6 +41,7 @@ textarea:focus,input:focus,button:focus-visible{outline:2px solid var(--accent);
 .cat label{display:block;font-size:13px;color:var(--sub);margin:8px 0 4px}
 .note{font-size:13px;color:var(--sub)}
 .care{margin-top:12px;font-size:14px;color:var(--sub);text-align:center}
+.lang{text-align:right;font-size:13px}.lang a{color:var(--sub)}
 .card{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px 20px;text-align:center}
 .card .hl{font-size:13px;color:var(--sub);margin-bottom:8px}
 .card .hm{font-size:18px;line-height:2;white-space:pre-wrap;word-break:break-word;text-wrap:balance}
@@ -50,6 +52,7 @@ textarea:focus,input:focus,button:focus-visible{outline:2px solid var(--accent);
 </head>
 <body>
 <div class="wrap">
+<div class="lang"><a href="en.html" lang="en" hreflang="en">English</a></div>
 <nav><button id="nHist">きろく</button><h1><button id="nHome" type="button">天使の一行日記</button></h1><button id="nSet">せってい</button></nav>
 
 <section id="vMain">
